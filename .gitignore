@@ -1,3 +1,6 @@
 venv/
 __pycache__/
 .ipynb_checkpoints/
+neural-evidence/models/*
+!neural-evidence/models/PUT_MODEL_HERE.txt
+neural-evidence/data/

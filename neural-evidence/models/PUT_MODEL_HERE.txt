@@ -1,0 +1,11 @@
+Put the saved model here, one folder per model.
+
+From Google Drive, download:
+  MyDrive/neural-evidence/results/MAIN/deberta_full_seed42/model
+
+and unzip it so this file exists:
+  models/deberta_full_seed42/config.json
+(models/deberta_full_seed42/model/config.json also works)
+
+The folder should contain config.json, model.safetensors (about 700 MB) and the tokenizer files.
+You can add seed43 and seed44 the same way; they show up in the Model list in the sidebar.

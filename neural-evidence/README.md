@@ -24,9 +24,9 @@ ne/            library code
   perturb.py     distractor evidence, back-translation, mutual-entailment filter
   controls.py    distractor controls (random / same entity / topical) and matched paraphrase test
   results.py     shared results layout + mean/std summaries
-demo/          Streamlit demo app (app.py, engine.py, frozen results, sample claims)
+demo/          Streamlit demo app (app.py, engine.py, frozen results, sample claims); see RUN_DEMO.md
 scripts/       download.sh, build_wiki.py, prepare_fever.py, prepare_scifact.py
-notebooks/     Colab notebooks 01-07 (all run end to end for the final results), 08 launches the demo app
+notebooks/     Colab notebooks 01-07 (all run end to end for the final results)
 tests/         tiny synthetic data + tiny random models; every code path runs on CPU (python -m pytest tests)
 ```
 
@@ -63,7 +63,6 @@ The real experiments run in Google Colab. The simplest way is to upload the `neu
 | 05 | `05_deberta_a100` | A100 | E2–E7 DeBERTa-v3-base, main full-data model (saved) | 4–5 h, resumable |
 | 06 | `06_results_summary` | CPU | `results_summary.md`, `results_all.csv`, E5 plot, error analysis | minutes |
 | 07 | `07_robustness_controls` | any GPU | distractor controls (3 conditions x 3 samples, MNLI-neutral) and matched paraphrase test, `controls/controls_summary.md` | 30–45 min on A100 |
-| 08 | `08_demo_app` | T4 (or CPU) | runs the Streamlit demo app on the saved models | 5–10 min to start |
 
 Every notebook mounts Drive, reads the code from `MyDrive/neural-evidence/code` (or clones `REPO_URL`), and writes results to `MyDrive/neural-evidence/results/<exp>/<run>_seed<seed>/`. Finished runs are skipped, so after a disconnect you can just run all again. The effective batch size is 32 on every GPU (only the per-device batch and gradient accumulation change), so runs on different GPUs stay comparable. Precision is chosen automatically: bf16 on A100/L4, fp16 on T4.
 
@@ -75,15 +74,17 @@ Every notebook mounts Drive, reads the code from `MyDrive/neural-evidence/code` 
 - **Evidence Explorer:** the top 10 BM25 sentences for the claim, which 2 the model sees, and the model's verdict on each sentence alone.
 - **Results:** the final numbers from the report (E1-E7 and the distractor controls).
 
-**In Colab (full version, with live retrieval):** open `notebooks/08_demo_app.ipynb` on a T4, run all cells, and click the "Open the demo app" link. It mounts Drive, links the saved models from `results/MAIN/`, copies `wiki.db` and `bm25_index` to local disk and starts the app.
-
-**On your own computer (no Wikipedia store needed):** download one saved model folder from Drive, for example `results/MAIN/deberta_full_seed42/model`, into `neural-evidence/models/deberta_full_seed42/`, then:
+**Running it locally:** download one saved model folder from Drive, for example `results/MAIN/deberta_full_seed42/model`, into `neural-evidence/models/deberta_full_seed42/`, then:
 
 ```
 cd neural-evidence
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r demo/requirements.txt
-streamlit run demo/app.py
+python -m streamlit run demo/app.py
 ```
+
+The app opens at http://localhost:8501. On Windows, `run_demo.bat` starts it after the first setup. Step-by-step notes and a demo flow are in `RUN_DEMO.md`.
 
 Without the Wikipedia store the app uses sample claims and evidence you can edit. To use the store locally, put `wiki.db` and `bm25_index/` under `data/wiki/`, or set `NE_WIKI_DB` and `NE_BM25_INDEX`. `NE_MODELS` points the app at another folder of saved models.
 
