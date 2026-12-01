@@ -54,15 +54,15 @@ The real experiments run in Google Colab. The simplest way is to upload the `neu
 
 ## Notebooks (run in this order)
 
-| # | Notebook | Colab runtime | What it produces | Approx. time |
-|---|---|---|---|---|
-| 01 | `01_data_pipeline` | CPU, High-RAM | processed FEVER/SciFact JSONL, BM25 evidence | 1–1.5 h (once) |
-| 02 | `02_baselines_cpu` | CPU | E1 majority, TF-IDF+LR; E4 TF-IDF variants | 20–40 min |
-| 03 | `03_small_models_t4` | T4 | E1 BiLSTM + zero-shot MNLI; E4 BiLSTM claim-only; E6 test sets; E7 paraphrases; hand-check CSV | 1.5–2.5 h |
-| 04 | `04_bert_roberta_l4` | L4 | E2 BERT-base, RoBERTa-base (50K, 3 seeds) | 1–1.5 h |
-| 05 | `05_deberta_a100` | A100 | E2–E7 DeBERTa-v3-base, main full-data model (saved) | 4–5 h, resumable |
-| 06 | `06_results_summary` | CPU | `results_summary.md`, `results_all.csv`, E5 plot, error analysis | minutes |
-| 07 | `07_robustness_controls` | any GPU | distractor controls (3 conditions x 3 samples, MNLI-neutral) and matched paraphrase test, `controls/controls_summary.md` | 30–45 min on A100 |
+| # | Notebook | GPU used | What it produces |
+|---|---|---|---|
+| 01 | `01_data_pipeline` | none (High-RAM) | processed FEVER/SciFact JSONL, BM25 evidence |
+| 02 | `02_E1_E4_majority_tfidf` | none | E1 majority, TF-IDF+LR; E4 TF-IDF variants |
+| 03 | `03_E1_E4_E6_bilstm_mnli` | T4 | E1 BiLSTM + zero-shot MNLI; E4 BiLSTM claim-only; E6 test sets; E7 paraphrases; hand-check CSV |
+| 04 | `04_E2_bert_roberta` | L4 | E2 BERT-base, RoBERTa-base (50K, 3 seeds) |
+| 05 | `05_E2_E7_deberta` | A100 | E2–E7 DeBERTa-v3-base, main full-data model (saved) |
+| 06 | `06_results_summary` | none | `results_summary.md`, `results_all.csv`, E5 plot, error analysis |
+| 07 | `07_E6_E7_deberta_controls` | A100 | distractor controls (3 conditions x 3 samples, MNLI-neutral) and matched paraphrase test, `controls/controls_summary.md` |
 
 Every notebook mounts Drive, reads the code from `MyDrive/neural-evidence/code` (or clones `REPO_URL`), and writes results to `MyDrive/neural-evidence/results/<exp>/<run>_seed<seed>/`. Finished runs are skipped, so after a disconnect you can just run all again. The effective batch size is 32 on every GPU (only the per-device batch and gradient accumulation change), so runs on different GPUs stay comparable. Precision is chosen automatically: bf16 on A100/L4, fp16 on T4.
 
