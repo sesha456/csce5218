@@ -19,7 +19,9 @@ On FEVER itself the model does really well, and it still gets 0.942 when the cla
 
 The full tables for every experiment (E1 to E7, mean and std over seeds) are in `results_summary.md` and `results_all.csv` in `MyDrive/neural-evidence/`.
 
-The questions I was asked in the viva, and my answers, are in [VIVA.md](VIVA.md).
+## How the retrieval (RAG) part works
+
+I loaded the Wikipedia dump that comes with FEVER (about 5.4M pages) into a SQLite database, and built a BM25 index over each page's title and first sentence on top of it. That gives me a RAG-style retrieval step: for a claim, BM25 queries the store for the top 5 pages, I re-rank the sentences in those pages and keep the best 2, and those go to DeBERTa together with the claim as `[CLS] claim [SEP] evidence` (128 tokens). DeBERTa then predicts SUPPORTS, REFUTES or NOT ENOUGH INFO. The search is sparse keyword search rather than a vector database, and the model classifies instead of generating text. The demo and the E4 retrieved-evidence runs use this retrieved evidence. The main test numbers use the gold FEVER evidence for S/R claims and the retrieved evidence for NEI.
 
 ## How the code is organized
 
