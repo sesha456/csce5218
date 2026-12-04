@@ -19,6 +19,8 @@ On FEVER itself the model does really well, and it still gets 0.942 when the cla
 
 The full tables for every experiment (E1 to E7, mean and std over seeds) are in `results_summary.md` and `results_all.csv` in `MyDrive/neural-evidence/`.
 
+The questions I was asked in the viva, and my answers, are in [VIVA.md](VIVA.md).
+
 ## How the code is organized
 
 ```
