@@ -15,7 +15,7 @@ The raw output of notebook 06 is next to this file: [results_summary.md](results
 
 Clean test vs ordinary test: only 3 of the 19,868 FEVER dev claims also appear in training (`text_in_train`). Taking them out doesn't change any score at the third decimal, so I report the full set.
 
-## E1: baselines vs fine-tuned (FEVER evidence)
+## E1: baselines vs fine-tuned (FEVER evidence: gold for SUPPORTS/REFUTES, BM25 for NEI)
 
 FEVER columns use FEVER evidence (gold for SUPPORTS/REFUTES, BM25 for NEI). SciFact here is zero-shot on all 1,109 train + dev claims, with no SciFact training. This is a different set from the 300-claim dev set in E5.
 
