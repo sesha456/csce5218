@@ -12,17 +12,19 @@ These are the headline numbers. All of them are macro-F1 for my main model, DeBE
 
 | Evaluation set | Macro-F1 |
 |---|---|
-| FEVER labelled dev, gold evidence | 0.962 ± 0.001 |
-| FEVER labelled dev, BM25-retrieved evidence (50K-subset model, E4) | 0.715 ± 0.001 |
+| FEVER labelled dev, FEVER evidence (gold for SUPPORTS/REFUTES, BM25 for NEI) | 0.962 ± 0.001 |
+| FEVER labelled dev, BM25-retrieved evidence for every claim (50K-subset model, E4) | 0.715 ± 0.001 |
 | Paraphrased FEVER dev claims (11,011 claims that passed the filter) | 0.942 ± 0.001 |
 | Same 11,011 claims, original wording | 0.958 |
 | FEVER labelled dev + 1 gold sentence from another claim (distractor) | 0.322 ± 0.027 |
-| SciFact dev (300 claims), zero-shot, no SciFact training | 0.512 |
-| SciFact dev, after fine-tuning on all 809 SciFact train claims | 0.867 ± 0.013 |
+| SciFact dev (300 claims, E5), zero-shot, no SciFact training | 0.512 ± 0.008 |
+| SciFact dev (300 claims, E5), after fine-tuning on all 809 SciFact train claims | 0.867 ± 0.013 |
 
-On FEVER with gold evidence the model does really well. On the same claims, rewording costs it 1.6 points. The part that surprised me was the distractor test: adding a single unrelated sentence to the evidence dropped macro-F1 to 0.322. Notebook 07 re-checks this with three controlled kinds of distractor and gets the same picture. My explanation is that in FEVER, NEI claims come with off-topic retrieved evidence, so the model learned "off-topic text means NEI". That's why I read 0.962 as a result for the FEVER gold-evidence setting, not as what a full RAG fact checker would get. With my own BM25 retriever instead of gold evidence, the score is 0.715.
+With FEVER's own evidence the model does really well. Note that this condition is mixed: SUPPORTS and REFUTES claims get the annotated gold evidence, but NEI claims have none, so they get BM25-retrieved sentences. On the same claims, rewording costs it 1.6 points. The part that surprised me was the distractor test: adding a single unrelated sentence to the evidence dropped macro-F1 to 0.322. Notebook 07 re-checks this with three controlled kinds of distractor and gets the same picture. My explanation is that in FEVER, NEI claims come with off-topic retrieved evidence, so the model learned "off-topic text means NEI". That's why I read 0.962 as a result for the FEVER gold-evidence setting, not as what a full RAG fact checker would get. With my own BM25 retriever instead of gold evidence, the score is 0.715.
 
 About clean vs ordinary test: only 3 of the 19,868 FEVER dev claims also appear in training. Removing them doesn't change any score at the third decimal, so every number here is on the full set.
+
+I score SciFact in two different settings and keep them apart. In E1 to E4, SciFact is a zero-shot test on all 1,109 train + dev claims (my main model gets 0.516 there). In E5 I fine-tune on the 809 train claims, so every E5 number, including the 0.512 zero-shot starting point, is on the 300-claim dev set only.
 
 All the tables (E1 to E7, error analysis) are in [results/main_results.md](results/main_results.md), and the robustness follow-up is in [results/robustness_controls.md](results/robustness_controls.md). The raw output of notebook 06 is in [results/results_summary.md](results/results_summary.md) (tables as generated) and [results/results_all.csv](results/results_all.csv) (one row per run, seed and evaluation set). The report figures are in `results/figures/`.
 
@@ -151,5 +153,5 @@ Each line of `data/processed/{fever,scifact}/{split}.jsonl` has:
 - **Split:** I split FEVER train 90/10 by `group`, so claims with identical text (about 11% of claim IDs) always land on the same side. I used the FEVER labelled dev set as my test set.
 - **Gold evidence:** I take the first annotated evidence set whose sentences all exist in the Wikipedia dump. Claims whose evidence I couldn't resolve are dropped and counted in `stats.json`.
 - **Evidence format:** every sentence starts with its page title ("Barack Obama: He served as ...") so pronouns still make sense.
-- **NEI evidence:** NEI claims have no gold evidence, so I use the top 2 BM25 sentences from the top 5 pages, like the FEVER shared task did. The catch is that in the "gold" condition NEI evidence comes from a different source than S/R evidence, so I added the E4 retrieved-evidence condition to control for it.
+- **NEI evidence:** NEI claims have no gold evidence, so I use the top 2 BM25 sentences from the top 5 pages, like the FEVER shared task did. The catch is that in the FEVER-evidence condition (which I sometimes call "gold") NEI evidence comes from a different source than S/R evidence, so I added the E4 retrieved-evidence condition to control for it.
 - **SciFact:** one example per claim, from the train and dev claims (1,109 in total: 456 S, 237 R, 416 NEI). For S/R I use the rationale sentences from the first evidence abstract. For NEI I use the top 2 BM25 sentences of the cited abstract.
