@@ -6,18 +6,25 @@ All of the code here was written for this project. I didn't reuse code from alle
 
 ## What I found
 
-These are the main numbers from `results_summary.md`, which notebook 06 writes. All of them are macro-F1 for my main model, DeBERTa-v3-base trained on the full FEVER training split:
+Demo video: https://youtu.be/99VUtO3YMPQ
+
+These are the headline numbers. All of them are macro-F1 for my main model, DeBERTa-v3-base trained on the full FEVER training split, as the mean of 3 seeds. I use the FEVER labelled dev set (19,868 claims) as my test set, because the official FEVER test labels are hidden.
 
 | Evaluation set | Macro-F1 |
 |---|---|
-| FEVER test (labelled dev), gold evidence | 0.962 |
-| FEVER test, paraphrased claims (back-translation) | 0.942 |
-| FEVER test, one-sentence distractor evidence | 0.322 |
-| SciFact, zero-shot (no SciFact training) | 0.512 |
+| FEVER labelled dev, gold evidence | 0.962 ± 0.001 |
+| FEVER labelled dev, BM25-retrieved evidence (50K-subset model, E4) | 0.715 ± 0.001 |
+| Paraphrased FEVER dev claims (11,011 claims that passed the filter) | 0.942 ± 0.001 |
+| Same 11,011 claims, original wording | 0.958 |
+| FEVER labelled dev + 1 gold sentence from another claim (distractor) | 0.322 ± 0.027 |
+| SciFact dev (300 claims), zero-shot, no SciFact training | 0.512 |
+| SciFact dev, after fine-tuning on all 809 SciFact train claims | 0.867 ± 0.013 |
 
-On FEVER itself the model does really well, and it still gets 0.942 when the claims are reworded. The part that surprised me was the distractor test: adding a single unrelated sentence to the evidence dropped macro-F1 to 0.322. Notebook 07 re-checks this with more carefully built distractor sets, and the demo app lets you see it happen on a single claim. Without any SciFact training, transfer to scientific claims was only partial.
+On FEVER with gold evidence the model does really well. On the same claims, rewording costs it 1.6 points. The part that surprised me was the distractor test: adding a single unrelated sentence to the evidence dropped macro-F1 to 0.322. Notebook 07 re-checks this with three controlled kinds of distractor and gets the same picture. My explanation is that in FEVER, NEI claims come with off-topic retrieved evidence, so the model learned "off-topic text means NEI". That's why I read 0.962 as a result for the FEVER gold-evidence setting, not as what a full RAG fact checker would get. With my own BM25 retriever instead of gold evidence, the score is 0.715.
 
-The full tables for every experiment (E1 to E7, mean and std over seeds) are in `results_summary.md` and `results_all.csv` in `MyDrive/neural-evidence/`.
+About clean vs ordinary test: only 3 of the 19,868 FEVER dev claims also appear in training. Removing them doesn't change any score at the third decimal, so every number here is on the full set.
+
+All the tables (E1 to E7, error analysis) are in [results/main_results.md](results/main_results.md), and the robustness follow-up is in [results/robustness_controls.md](results/robustness_controls.md). The report figures are in `results/figures/`.
 
 ## How the retrieval (RAG) part works
 
@@ -44,6 +51,7 @@ ne/            library code
   controls.py    distractor controls (random / same entity / topical) and matched paraphrase test
   results.py     results folder layout + mean/std summaries
 demo/          Streamlit demo app (see RUN_DEMO.md)
+results/       final result tables and report figures
 scripts/       download.sh, build_wiki.py, prepare_fever.py, prepare_scifact.py
 notebooks/     Colab notebooks 01-07
 tests/         small synthetic data and tiny random models, runs on CPU
@@ -72,9 +80,36 @@ I ran them in this order:
 | 04 | `04_E2_bert_roberta` | L4 | E2 BERT-base, RoBERTa-base (50K, 3 seeds) |
 | 05 | `05_E2_E7_deberta` | A100 | E2–E7 DeBERTa-v3-base, main full-data model (saved) |
 | 06 | `06_results_summary` | none | `results_summary.md`, `results_all.csv`, E5 plot, error analysis |
-| 07 | `07_E6_E7_deberta_controls` | A100 | distractor controls (3 conditions x 3 samples, MNLI-neutral) and matched paraphrase test, `controls/controls_summary.md` |
+| 07 | `07_E6_E7_deberta_controls` | T4 | distractor controls (3 conditions x 3 samples, MNLI-neutral) and matched paraphrase test, `controls/controls_summary.md` |
 
-Each notebook mounts Drive and writes its results to `MyDrive/neural-evidence/results/<exp>/<run>_seed<seed>/`. Runs that already finished are skipped, so if Colab disconnects I can just run everything again. I kept the effective batch size at 32 on every GPU (only the per-device batch and gradient accumulation change), so runs on different GPUs are comparable. Precision is picked automatically: bf16 on A100/L4 and fp16 on T4.
+Each notebook mounts Drive and writes its results to `MyDrive/neural-evidence/results/<exp>/<run>_seed<seed>/`. Runs that already finished are skipped, so if Colab disconnects I can just run everything again. I kept the effective batch size at 32 on every GPU (only the per-device batch and gradient accumulation change), so runs on different GPUs are comparable. Precision is picked automatically: bf16 on A100/L4 and fp16 on T4. I ran every DeBERTa training run on the A100 in bf16, because my first try on a T4 in fp16 diverged. Notebook 07 only evaluates the saved models, so I ran it on a T4. Its clean predictions agree with the A100 ones on at least 99.97% of rows.
+
+## Software versions
+
+My runs didn't print package versions, so I can only list what I can actually confirm. I'm not filling in numbers I didn't record.
+
+| Component | Version | Where it comes from |
+|---|---|---|
+| Python | Colab image (Nov 2026), exact version not logged. Demo tested on 3.10 to 3.12 | Colab runtime, RUN_DEMO.md |
+| PyTorch | Colab preinstalled, not logged | Colab runtime |
+| Transformers | 4.38 or later, exact version not logged | requirements.txt |
+| accelerate | 0.26 or later | requirements.txt |
+| bm25s / PyStemmer | 0.2 or later / 2.2 or later | requirements.txt |
+| numpy, scipy, pandas, scikit-learn, datasets | Colab preinstalled, not logged | requirements.txt |
+| sentencepiece, protobuf | latest at install time, not logged | requirements.txt |
+| Streamlit (demo only) | 1.50 or later | demo/requirements.txt |
+| GPUs | A100-SXM4 40 GB (bf16), L4 24 GB, T4 16 GB | notebook output |
+
+Pretrained checkpoints, all from the Hugging Face Hub: `microsoft/deberta-v3-base`, `bert-base-uncased`, `roberta-base`, `roberta-large-mnli`, `Helsinki-NLP/opus-mt-en-de`, `Helsinki-NLP/opus-mt-de-en`. Plus GloVe 6B 300d for the BiLSTM.
+
+## Getting the trained model
+
+The trained model isn't in this repo. DeBERTa-v3-base has 184M parameters, which is too big for git, so `models/` only has a placeholder. There are two ways to get it:
+
+1. **From my Drive:** the three saved main models are at `MyDrive/neural-evidence/results/MAIN/deberta_full_seed{42,43,44}/model`. Each folder has the Hugging Face config, weights and tokenizer files. Copy one of them (seed 42 is the one I use in the demo) to `models/deberta_full_seed42/`.
+2. **Train it yourself:** run notebook 01 to build the data, then section D of notebook 05 (`save_model=True` is already set). On an A100 that takes about 19 minutes per seed. The model is saved to the same `results/MAIN/...` path.
+
+Datasets aren't in the repo either. `scripts/download.sh` (called by notebook 01) downloads FEVER, the Wikipedia dump and SciFact.
 
 ## Demo app
 
