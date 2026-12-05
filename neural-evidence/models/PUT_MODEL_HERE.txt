@@ -1,11 +1,18 @@
 Put the saved model here, one folder per model.
 
-From Google Drive, download:
-  MyDrive/neural-evidence/results/MAIN/deberta_full_seed42/model
+1. Download my trained model (DeBERTa-v3-base, seed 42, about 700 MB). No sign-in needed:
+   https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing
 
-and unzip it so this file exists:
-  models/deberta_full_seed42/config.json
-(models/deberta_full_seed42/model/config.json also works)
+   In Drive, right-click the deberta_full_seed42 folder, choose Download and unzip it here.
+   Or, from this models/ folder:
+     pip install gdown
+     gdown --folder "https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing"
 
-The folder should contain config.json, model.safetensors (about 700 MB) and the tokenizer files.
-You can add seed43 and seed44 the same way; they show up in the Model list in the sidebar.
+2. Check that this file exists:
+     models/deberta_full_seed42/config.json
+   (models/deberta_full_seed42/model/config.json also works)
+   The folder should contain config.json, model.safetensors and the tokenizer files.
+
+3. Start the demo from the neural-evidence folder:
+     python -m streamlit run demo/app.py
+   deberta_full_seed42 shows up in the Model list in the sidebar.

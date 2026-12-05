@@ -106,10 +106,22 @@ Pretrained checkpoints, all from the Hugging Face Hub: `microsoft/deberta-v3-bas
 
 ## Getting the trained model
 
-The trained model isn't in this repo. DeBERTa-v3-base has 184M parameters, which is too big for git, so `models/` only has a placeholder. There are two ways to get it:
+The trained model isn't in this repo. DeBERTa-v3-base has 184M parameters (about 700 MB), which is too big for git, so `models/` only has a placeholder. I shared my main model (seed 42) here, no sign-in needed:
 
-1. **From my Drive:** the three saved main models are at `MyDrive/neural-evidence/results/MAIN/deberta_full_seed{42,43,44}/model`. Each folder has the Hugging Face config, weights and tokenizer files. Copy one of them (seed 42 is the one I use in the demo) to `models/deberta_full_seed42/`.
-2. **Train it yourself:** run notebook 01 to build the data, then section D of notebook 05 (`save_model=True` is already set). On an A100 that takes about 19 minutes per seed. The model is saved to the same `results/MAIN/...` path.
+**https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing**
+
+To use it with the demo:
+
+1. Download the `deberta_full_seed42` folder from that link. In Drive, right-click the folder and choose Download, then unzip it. Or use gdown:
+   ```
+   pip install gdown
+   cd neural-evidence/models
+   gdown --folder "https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing"
+   ```
+2. Make sure the files end up at `models/deberta_full_seed42/config.json` (next to `model.safetensors` and the tokenizer files). If the zip adds an extra folder level, `models/deberta_full_seed42/model/config.json` works too.
+3. Run the demo (see below). `deberta_full_seed42` shows up in the Model list in the sidebar.
+
+To train it yourself instead, run notebook 01 to build the data and then section D of notebook 05 (`save_model=True` is already set). On an A100 that takes about 19 minutes per seed, and the model is saved to `MyDrive/neural-evidence/results/MAIN/deberta_full_seed42/model`.
 
 Datasets aren't in the repo either. `scripts/download.sh` (called by notebook 01) downloads FEVER, the Wikipedia dump and SciFact.
 
@@ -121,7 +133,7 @@ Datasets aren't in the repo either. `scripts/download.sh` (called by notebook 01
 - **Evidence Explorer:** the top 10 BM25 sentences for the claim, which 2 of them the model actually sees, and its verdict on each sentence alone.
 - **Results:** the final numbers from my report (E1 to E7 and the distractor controls).
 
-To run it locally, download one saved model folder from Drive (for example `results/MAIN/deberta_full_seed42/model`) into `neural-evidence/models/deberta_full_seed42/`, then:
+To run it locally, first put the model in `models/deberta_full_seed42/` (see [Getting the trained model](#getting-the-trained-model)), then:
 
 ```
 cd neural-evidence
