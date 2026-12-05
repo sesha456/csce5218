@@ -2,7 +2,7 @@
 import pandas as pd
 
 HEADLINE = [
-    ("Gold evidence", "0.962", "FEVER dev, 19,868 claims"),
+    ("FEVER evidence (gold S/R, BM25 NEI)", "0.962", "FEVER dev, 19,868 claims"),
     ("BM25-retrieved evidence", "0.715", "50K-subset model"),
     ("Claim only, no evidence", "0.640", "50K-subset model"),
     ("Plus one unrelated sentence", "0.322", "full-data model"),
@@ -15,20 +15,20 @@ E1 = pd.DataFrame([
     ("BiLSTM + GloVe", "0.805 ± 0.006", "0.590", "0.389 ± 0.025"),
     ("DeBERTa-v3-base, 50K subset", "0.956 ± 0.002", "0.931", "0.519 ± 0.050"),
     ("DeBERTa-v3-base, full data (main model)", "0.962 ± 0.001", "0.940", "0.516 ± 0.009"),
-], columns=["Method", "FEVER macro-F1", "FEVER REFUTES recall", "SciFact macro-F1 (zero-shot)"])
+], columns=["Method", "FEVER macro-F1", "FEVER REFUTES recall", "SciFact macro-F1 (zero-shot, 1,109 claims)"])
 
 E2 = pd.DataFrame([
     ("BERT-base-uncased", "110M", "0.933 ± 0.001", "0.879", "0.451 ± 0.011"),
     ("RoBERTa-base", "125M", "0.943 ± 0.001", "0.904", "0.450 ± 0.017"),
     ("DeBERTa-v3-base", "184M", "0.956 ± 0.002", "0.931", "0.519 ± 0.050"),
-], columns=["Encoder (50K subset)", "Parameters", "FEVER macro-F1", "FEVER REFUTES recall", "SciFact macro-F1"])
+], columns=["Encoder (50K subset)", "Parameters", "FEVER macro-F1", "FEVER REFUTES recall", "SciFact macro-F1 (1,109 claims)"])
 
 # E4 evidence ablation (FEVER macro-F1); None = not run
 E4 = pd.DataFrame([
-    ("TF-IDF + LR", "Gold evidence", 0.626), ("TF-IDF + LR", "Retrieved evidence", 0.524),
+    ("TF-IDF + LR", "FEVER evidence (gold S/R, BM25 NEI)", 0.626), ("TF-IDF + LR", "Retrieved evidence", 0.524),
     ("TF-IDF + LR", "Claim only", 0.529),
-    ("BiLSTM", "Gold evidence", 0.805), ("BiLSTM", "Claim only", 0.542),
-    ("DeBERTa-v3", "Gold evidence", 0.956), ("DeBERTa-v3", "Retrieved evidence", 0.715),
+    ("BiLSTM", "FEVER evidence (gold S/R, BM25 NEI)", 0.805), ("BiLSTM", "Claim only", 0.542),
+    ("DeBERTa-v3", "FEVER evidence (gold S/R, BM25 NEI)", 0.956), ("DeBERTa-v3", "Retrieved evidence", 0.715),
     ("DeBERTa-v3", "Claim only", 0.640),
 ], columns=["Model", "Evidence", "Macro-F1"])
 

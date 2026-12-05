@@ -25,7 +25,7 @@ st.markdown("<style>[data-testid='stCaptionContainer'], [data-testid='stCaptionC
 
 KINDS = {"Random unrelated sentence": "random", "Sentence from the same page": "entity",
          "Next-best BM25 sentence (topical)": "topical", "Write my own": "own"}
-EVIDENCE_ORDER = ["Gold evidence", "Retrieved evidence", "Claim only"]
+EVIDENCE_ORDER = ["FEVER evidence (gold S/R, BM25 NEI)", "Retrieved evidence", "Claim only"]
 
 
 # ---------- cached resources ----------
