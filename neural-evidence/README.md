@@ -118,7 +118,7 @@ To use it with the demo:
    cd neural-evidence/models
    gdown --folder "https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing"
    ```
-2. Make sure the files end up at `models/deberta_full_seed42/config.json` (next to `model.safetensors` and the tokenizer files). If the zip adds an extra folder level, `models/deberta_full_seed42/model/config.json` works too.
+2. Check the layout. The shared folder has the model in a `model/` subfolder, so you should end up with `models/deberta_full_seed42/model/config.json`, next to `model.safetensors`, `tokenizer.json` and `tokenizer_config.json`. The `metrics_*.json` and `preds_*.npy` files in the top folder are my saved evaluation outputs, and the demo doesn't need them. The demo searches `models/` for any folder that has a `config.json` plus weights, so `models/deberta_full_seed42/config.json` (without `model/`) works too.
 3. Run the demo (see below). `deberta_full_seed42` shows up in the Model list in the sidebar.
 
 To train it yourself instead, run notebook 01 to build the data and then section D of notebook 05 (`save_model=True` is already set). On an A100 that takes about 19 minutes per seed, and the model is saved to `MyDrive/neural-evidence/results/MAIN/deberta_full_seed42/model`.

@@ -9,9 +9,11 @@ Put the saved model here, one folder per model.
      gdown --folder "https://drive.google.com/drive/folders/1GduiQFzLLd5Jj-RxMXEhR3rWzDP8Kuvm?usp=sharing"
 
 2. Check that this file exists:
-     models/deberta_full_seed42/config.json
-   (models/deberta_full_seed42/model/config.json also works)
-   The folder should contain config.json, model.safetensors and the tokenizer files.
+     models/deberta_full_seed42/model/config.json
+   The model/ folder should contain config.json, model.safetensors (about 740 MB),
+   tokenizer.json and tokenizer_config.json. The metrics_*.json and preds_*.npy files
+   next to model/ are saved evaluation outputs and are not needed by the demo.
+   (models/deberta_full_seed42/config.json, without model/, also works.)
 
 3. Start the demo from the neural-evidence folder:
      python -m streamlit run demo/app.py
