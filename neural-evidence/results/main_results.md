@@ -2,7 +2,7 @@
 
 These are the final numbers from my report. Notebook 06 produced them from the saved runs. Unless I say otherwise, everything is macro-F1 on the FEVER labelled dev set (19,868 claims, which I use as my test set). Where there are 3 seeds (42, 43, 44) I give the mean ± std. The robustness follow-up from notebook 07 is in [robustness_controls.md](robustness_controls.md).
 
-The raw per-run files from notebook 06 (`results_summary.md`, `results_all.csv`) and the saved predictions are in my Google Drive under `MyDrive/neural-evidence/`. They're too big and too scattered to commit, so I copied the tables here.
+The raw output of notebook 06 is next to this file: [results_summary.md](results_summary.md) has the tables exactly as the notebook generated them, and [results_all.csv](results_all.csv) has one row per run, seed and evaluation set. In those files `fever_test` is the FEVER labelled dev set and `fever_test_clean` is the same set without the 3 claims that also appear in training. The saved predictions and models are too big to commit and stay in my Drive.
 
 ## Data after processing
 
@@ -56,10 +56,10 @@ SciFact here is zero-shot on all 1,109 claims, with no SciFact training.
 
 | Setting | SciFact dev macro-F1 |
 |---|---|
-| FEVER main model, zero-shot | 0.512 |
+| FEVER main model, zero-shot | 0.512 ± 0.008 |
 | FEVER model + 10% of SciFact train (81 claims) | 0.768 |
 | FEVER model + 100% of SciFact train (809 claims) | 0.867 ± 0.013 |
-| SciFact only (from pretrained DeBERTa, 809 claims) | 0.595 |
+| SciFact only (from pretrained DeBERTa, 809 claims) | 0.595 ± 0.035 |
 
 ## E6/E7: robustness and paraphrase augmentation (full-data DeBERTa)
 

@@ -24,7 +24,7 @@ On FEVER with gold evidence the model does really well. On the same claims, rewo
 
 About clean vs ordinary test: only 3 of the 19,868 FEVER dev claims also appear in training. Removing them doesn't change any score at the third decimal, so every number here is on the full set.
 
-All the tables (E1 to E7, error analysis) are in [results/main_results.md](results/main_results.md), and the robustness follow-up is in [results/robustness_controls.md](results/robustness_controls.md). The report figures are in `results/figures/`.
+All the tables (E1 to E7, error analysis) are in [results/main_results.md](results/main_results.md), and the robustness follow-up is in [results/robustness_controls.md](results/robustness_controls.md). The raw output of notebook 06 is in [results/results_summary.md](results/results_summary.md) (tables as generated) and [results/results_all.csv](results/results_all.csv) (one row per run, seed and evaluation set). The report figures are in `results/figures/`.
 
 ## How the retrieval (RAG) part works
 
